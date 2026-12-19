@@ -635,12 +635,19 @@ class APGui:
 
     def ship_throttle_0(self):
         self.ed_ap.set_throttle_0()
+        self.throttle_var.set(self.ed_ap.speed_demand)
 
     def ship_throttle_50(self):
         self.ed_ap.set_throttle_50()
+        self.throttle_var.set(self.ed_ap.speed_demand)
+
+    def ship_throttle_75(self):
+        self.ed_ap.set_throttle_75()
+        self.throttle_var.set(self.ed_ap.speed_demand)
 
     def ship_throttle_100(self):
         self.ed_ap.set_throttle_100()
+        self.throttle_var.set(self.ed_ap.speed_demand)
 
     def edit_roll_curve(self):
         # Get current ship roll curve
@@ -1100,8 +1107,10 @@ class APGui:
         btn_speed_0.grid(row=4, column=0, padx=2, pady=12, columnspan=1, sticky="NSEW")
         btn_speed_50 = ttk.Button(blk_ship, text='50% Throttle', command=self.ship_throttle_50)
         btn_speed_50.grid(row=4, column=1, padx=2, pady=12, columnspan=1, sticky="NSEW")
+        btn_speed_75 = ttk.Button(blk_ship, text='75% Throttle', command=self.ship_throttle_75)
+        btn_speed_75.grid(row=5, column=0, padx=2, pady=2, columnspan=1, sticky="NSEW")
         btn_speed_100 = ttk.Button(blk_ship, text='100% Throttle', command=self.ship_throttle_100)
-        btn_speed_100.grid(row=5, column=0, padx=2, pady=2, columnspan=1, sticky="NSEW")
+        btn_speed_100.grid(row=5, column=1, padx=2, pady=2, columnspan=1, sticky="NSEW")
 
         btn_align_target = ttk.Button(blk_ship, text='Align to Target', command=self.tuning_align_target)
         btn_align_target.grid(row=6, column=0, padx=2, pady=2, columnspan=2, sticky="NSEW")
