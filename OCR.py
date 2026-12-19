@@ -1,4 +1,5 @@
 from __future__ import annotations
+import threading
 import time
 import cv2
 import numpy as np
@@ -21,6 +22,11 @@ Author: Stumpii
 
 
 class OCR:
+    # Shared lock so only one thread can use PaddleOCR at a time. PaddleOCR is not
+    # thread safe; two threads calling it at once causes 'Tensor holds no memory'
+    # errors and hard process crashes.
+    _ocr_lock = threading.RLock()
+
     def __init__(self, ed_ap, screen):
         """
         Initialise the OCR class.
@@ -29,18 +35,21 @@ class OCR:
         """
         self.ap = ed_ap
         self.screen = screen
-        if self.ap.config['OCRMobile']:
-            self.paddleocr = PaddleOCR(
-                use_doc_orientation_classify=False,
-                use_doc_unwarping=False,
-                use_textline_orientation=False,
-                text_detection_model_name="PP-OCRv5_mobile_det",
-                text_recognition_model_name="en_PP-OCRv5_mobile_rec")  # text detection + text recognition
-        else:
-            self.paddleocr = PaddleOCR(
-                use_doc_orientation_classify=False,
-                use_doc_unwarping=False,
-                use_textline_orientation=False)  # text detection + text recognition
+        with OCR._ocr_lock:
+            if self.ap.config['OCRMobile']:
+                self.paddleocr = PaddleOCR(
+                    use_doc_orientation_classify=False,
+                    use_doc_unwarping=False,
+                    use_textline_orientation=False,
+                    enable_mkldnn=False,  # oneDNN off - it is the component that was failing
+                    text_detection_model_name="PP-OCRv5_mobile_det",
+                    text_recognition_model_name="en_PP-OCRv5_mobile_rec")  # text detection + text recognition
+            else:
+                self.paddleocr = PaddleOCR(
+                    use_doc_orientation_classify=False,
+                    use_doc_unwarping=False,
+                    use_textline_orientation=False,
+                    enable_mkldnn=False)  # text detection + text recognition (oneDNN off)
 
         # Class for text similarity metrics
         self.jarowinkler = JaroWinkler()
@@ -52,23 +61,26 @@ class OCR:
         an 'Unknown exception' which corrupts internal state. If the same instance is
         reused, the next call will cause a hard process crash with no Python traceback.
         Creating a fresh instance prevents this. """
-        try:
-            logger.warning("Reinitializing PaddleOCR after failure.")
-            if self.ap.config['OCRMobile']:
-                self.paddleocr = PaddleOCR(
-                    use_doc_orientation_classify=False,
-                    use_doc_unwarping=False,
-                    use_textline_orientation=False,
-                    text_detection_model_name="PP-OCRv5_mobile_det",
-                    text_recognition_model_name="en_PP-OCRv5_mobile_rec")  # text detection + text recognition
-            else:
-                self.paddleocr = PaddleOCR(
-                    use_doc_orientation_classify=False,
-                    use_doc_unwarping=False,
-                    use_textline_orientation=False)  # text detection + text recognition
+        with OCR._ocr_lock:
+            try:
+                logger.warning("Reinitializing PaddleOCR after failure.")
+                if self.ap.config['OCRMobile']:
+                    self.paddleocr = PaddleOCR(
+                        use_doc_orientation_classify=False,
+                        use_doc_unwarping=False,
+                        use_textline_orientation=False,
+                        enable_mkldnn=False,  # oneDNN off - it is the component that was failing
+                        text_detection_model_name="PP-OCRv5_mobile_det",
+                        text_recognition_model_name="en_PP-OCRv5_mobile_rec")  # text detection + text recognition
+                else:
+                    self.paddleocr = PaddleOCR(
+                        use_doc_orientation_classify=False,
+                        use_doc_unwarping=False,
+                        use_textline_orientation=False,
+                        enable_mkldnn=False)  # text detection + text recognition (oneDNN off)
 
-        except Exception as e:
-            logger.error(f"Failed to reinitialize PaddleOCR: {e}")
+            except Exception as e:
+                logger.error(f"Failed to reinitialize PaddleOCR: {e}")
 
     def string_similarity(self, s1: str, s2: str) -> float:
         """ Performs a string similarity check and returns the result.
@@ -117,39 +129,42 @@ class OCR:
         # (e.g., ED in exclusive Fullscreen). Treat that as "no text" instead of crashing.
         if image is None or getattr(image, 'size', 0) == 0:
             return None, None
-        try:
-            # Remove Alpha channel if it exists
-            image2 = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
-            ocr_data = self.paddleocr.predict(image2)
 
-            if ocr_data is None:
+        # Only one thread may use PaddleOCR at a time.
+        with OCR._ocr_lock:
+            try:
+                # Remove Alpha channel if it exists
+                image2 = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+                ocr_data = self.paddleocr.predict(image2)
+
+                if ocr_data is None:
+                    return None, None
+                else:
+                    ocr_textlist = []
+                    for res in ocr_data:
+                        if res is None:
+                            return None, None
+
+                        # Debug - places all detected data to 'output' folder
+                        if self.ap.debug_ocr:
+                            # x = datetime.now().strftime("%Y-%m-%d %H-%M-%S.%f")[:-3]  # Date time with mS.
+                            res.save_to_img(f"./ocr_output/{name}")
+                            res.save_to_json(f"./ocr_output/{name}")
+
+                        # Added detected text to list
+                        ocr_textlist.extend(res['rec_texts'])
+
+                    # print(f"image_simple_ocr: {ocr_textlist}")
+                    # logger.info(f"image_simple_ocr: {ocr_textlist}")
+                    return ocr_data, ocr_textlist
+
+            except Exception as e:
+                logger.error(f"OCR failed: {e}")
+                # Reinit to avoid hard crash on next call due to corrupted C++ state
+                self._reinit_paddleocr()
+                logger.error(f"Image stored to ocr_output folder.")
+                cv2.imwrite(f"./ocr_output/{name}", image)
                 return None, None
-            else:
-                ocr_textlist = []
-                for res in ocr_data:
-                    if res is None:
-                        return None, None
-
-                    # Debug - places all detected data to 'output' folder
-                    if self.ap.debug_ocr:
-                        # x = datetime.now().strftime("%Y-%m-%d %H-%M-%S.%f")[:-3]  # Date time with mS.
-                        res.save_to_img(f"./ocr_output/{name}")
-                        res.save_to_json(f"./ocr_output/{name}")
-
-                    # Added detected text to list
-                    ocr_textlist.extend(res['rec_texts'])
-
-                # print(f"image_simple_ocr: {ocr_textlist}")
-                # logger.info(f"image_simple_ocr: {ocr_textlist}")
-                return ocr_data, ocr_textlist
-
-        except Exception as e:
-            logger.error(f"OCR failed: {e}")
-            # Reinit to avoid hard crash on next call due to corrupted C++ state
-            self._reinit_paddleocr()
-            logger.error(f"Image stored to ocr_output folder.")
-            cv2.imwrite(f"./ocr_output/{name}", image)
-            return None, None
 
     def image_simple_ocr(self, image, name='') -> list[str] | None:
         """ Perform OCR with no filtering. Returns a simplified list of strings with no positional data.
@@ -168,44 +183,46 @@ class OCR:
 
         # start_time = time.time()
 
-        try:
-            # Remove Alpha channel if it exists
-            image2 = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
-            ocr_data = self.paddleocr.predict(image2)
+        # Only one thread may use PaddleOCR at a time.
+        with OCR._ocr_lock:
+            try:
+                # Remove Alpha channel if it exists
+                image2 = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+                ocr_data = self.paddleocr.predict(image2)
 
-            # elapsed_time = time.time() - start_time
-            # print(f"OCR took {elapsed_time} secs")
+                # elapsed_time = time.time() - start_time
+                # print(f"OCR took {elapsed_time} secs")
 
-            if ocr_data is None:
+                if ocr_data is None:
+                    return None
+                else:
+                    ocr_textlist = []
+                    for res in ocr_data:
+                        if res is None:
+                            return None
+
+                        # Debug - places all detected data to 'output' folder
+                        if self.ap.debug_ocr:
+                            # x = datetime.now().strftime("%Y-%m-%d %H-%M-%S.%f")[:-3]  # Date time with mS.
+                            res.save_to_img(f"./ocr_output/{name}")
+                            res.save_to_json(f"./ocr_output/{name}")
+                            # res.save_to_img("ocr_output")
+                            # res.save_to_json("ocr_output")
+
+                        # Added detected text to list
+                        ocr_textlist.extend(res['rec_texts'])
+
+                    # print(f"image_simple_ocr: {ocr_textlist}")
+                    # logger.info(f"image_simple_ocr: {ocr_textlist}")
+                    return ocr_textlist
+
+            except Exception as e:
+                logger.error(f"OCR failed: {e}")
+                # Reinit to avoid hard crash on next call due to corrupted C++ state
+                self._reinit_paddleocr()
+                logger.error(f"Image stored to ocr_output folder.")
+                cv2.imwrite(f"./ocr_output/{name}", image)
                 return None
-            else:
-                ocr_textlist = []
-                for res in ocr_data:
-                    if res is None:
-                        return None
-
-                    # Debug - places all detected data to 'output' folder
-                    if self.ap.debug_ocr:
-                        # x = datetime.now().strftime("%Y-%m-%d %H-%M-%S.%f")[:-3]  # Date time with mS.
-                        res.save_to_img(f"./ocr_output/{name}")
-                        res.save_to_json(f"./ocr_output/{name}")
-                        # res.save_to_img("ocr_output")
-                        # res.save_to_json("ocr_output")
-
-                    # Added detected text to list
-                    ocr_textlist.extend(res['rec_texts'])
-
-                # print(f"image_simple_ocr: {ocr_textlist}")
-                # logger.info(f"image_simple_ocr: {ocr_textlist}")
-                return ocr_textlist
-
-        except Exception as e:
-            logger.error(f"OCR failed: {e}")
-            # Reinit to avoid hard crash on next call due to corrupted C++ state
-            self._reinit_paddleocr()
-            logger.error(f"Image stored to ocr_output folder.")
-            cv2.imwrite(f"./ocr_output/{name}", image)
-            return None
 
     def get_highlighted_item_data(self, image, item: Quad, name=''):
         """ Attempts to find a selected item in an image. The selected item is identified by being solid orange or blue

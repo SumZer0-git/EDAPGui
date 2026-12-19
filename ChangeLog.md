@@ -1,3 +1,19 @@
+# 12/19/2026 v1.9.4
+- Added Copperhead.
+- Added Anaconda Mk II.
+- Added journal detection of megaships.
+- No longer need to save for auto tune checkbox to take effect.
+- Added support for 75% Speed (for future use).
+- Disabled oneDNN in OCR routine to try to eliminate oneDNN issues.
+- Added locking for OCR.
+- Change to startup bat file.
+- Make Overlay deletion thread-safe by using dict.pop(key, None).
+- Fix false failure when opening Galaxy Map and System Map.
+- Fix race conditions causing KeyErrors in Overlay.py loops
+- Added reading of player settings file and additional checks/warnings.
+- Added Spanish language file.
+- Removed less useful keybind warnings.
+
 # 6/13/2026 v1.9.3
 - Removed duplicate save all settings buttons.
 - Removed test rpy buttons.

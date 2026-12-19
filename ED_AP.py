@@ -106,7 +106,7 @@ class EDAutopilot:
         self._single_waypoint_system = None
         self._prev_star_system = None
         self.honk_thread = None
-        self.speed_demand = None  # 'Speed0', 'Speed50', 'Speed100', 'SCSpeed0', 'SCSpeed50' or 'SCSpeed100'
+        self.speed_demand = None  # 'Speed0', 'Speed50', 'Speed75', 'Speed100', 'SCSpeed0', 'SCSpeed50', 'SCSpeed75' or 'SCSpeed100'
         self._tce_integration = None
         self._ocr = None
         self._fss_screen = None
@@ -528,7 +528,7 @@ class EDAutopilot:
             self.sunpitchuptime = current_ship_cfg.get('SunPitchUp+Time', 0.0)
             logger.info(f"Loaded your custom configuration for {ship_type} from ship_configs.json")
 
-        for spd_dmd in ['Speed0', 'Speed50', 'Speed100', 'SCSpeed0', 'SCSpeed50', 'SCSpeed100']:
+        for spd_dmd in ['Speed0', 'Speed50', 'Speed75', 'Speed100', 'SCSpeed0', 'SCSpeed50', 'SCSpeed75', 'SCSpeed100']:
             # Check RPY Calibration
             if spd_dmd not in current_ship_cfg:
                 self.ap_ckb('log', "WARNING: Perform Roll/Pitch/Yaw Calibration on this ship.")
@@ -3227,6 +3227,16 @@ class EDAutopilot:
             self.ap_ckb('log', f"Setting throttle to 50%.")
 
         self.keys.send('SetSpeed50', repeat)
+
+    def set_throttle_75(self, repeat=1):
+        if self.status.get_flag(FlagsSupercruise):
+            self.speed_demand = 'SCSpeed75'
+            self.ap_ckb('log', f"Setting throttle to 75% (in SC).")
+        else:
+            self.speed_demand = 'Speed75'
+            self.ap_ckb('log', f"Setting throttle to 75%.")
+
+        self.keys.send('SetSpeed75', repeat)
 
     def set_throttle_100(self, repeat=1):
         if self.status.get_flag(FlagsSupercruise):
