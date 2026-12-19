@@ -52,6 +52,8 @@ class StationType(Enum):
     SpaceConstructionDepot = 6  # Orbital Construction Depot
     PlanetaryConstructionDepot = 7  # Planet Construction Depot
     SurfaceStation = 8  # Surface Station or Crater Outpost (Crater Outpost appears to be an Engineer's Surface Base)
+    MegaShip = 9  #
+    OnFootSettlement = 10 #
 
 def get_ship_size(ship: str) -> str:
     """ Gets the ship size from the journal ship name.
@@ -201,6 +203,9 @@ def check_station_type(station_type: str, station_name: str, station_services: l
         return StationType.Starport
     elif station_type_upper == 'AsteroidBase'.upper():
         return StationType.Starport
+
+    elif station_type_upper == 'MegaShip'.upper():
+        return StationType.MegaShip
 
     elif station_type_upper == 'Outpost'.upper():
         return StationType.Outpost
