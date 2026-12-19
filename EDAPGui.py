@@ -64,7 +64,7 @@ Author: sumzer0@yahoo.com
 # ---------------------------------------------------------------------------
 # must be updated with a new release so that the update check works properly!
 # contains the names of the release.
-EDAP_VERSION = "V1.9.3"
+EDAP_VERSION = "V1.9.4"
 # depending on how release versions are best marked you could also change it to the release tag, see function check_update.
 # ---------------------------------------------------------------------------
 
@@ -693,7 +693,7 @@ class APGui:
                 if 'YawRate' in spd_dmd_dict:
                     curve = spd_dmd_dict['YawRate']
                     # Edit the curve
-                    new_curve = line_editor(curve, f"{selected_throttle} - Pitch curve")
+                    new_curve = line_editor(curve, f"{selected_throttle} - Yaw curve")
                     if new_curve is not None:
                         if messagebox.askyesno("RPY curve", "Keep the changes made to curve? If Yes, remember to save."):
                             spd_dmd_dict['YawRate'] = new_curve
@@ -967,6 +967,7 @@ class APGui:
 
         if field == 'Enable Auto-tune RPY':
             self.ed_ap.config['AutoTuneRPYRates'] = self.checkboxvar['Enable Auto-tune RPY'].get()
+            self.ed_ap.auto_tune_rpy = self.ed_ap.config['AutoTuneRPYRates']
 
     def makeform(self, win: ttk.LabelFrame, f_type: int, fields, r: int = 0, inc: float = 1, r_from: float = 0,
                  rto: float = 1000):
