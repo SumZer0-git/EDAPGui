@@ -78,6 +78,13 @@ if not exist "venv\Scripts\python.exe" (
     echo Virtual environment setup complete!
 )
 
+REM Turn on crash tracing so a hard crash prints what each thread was doing
+set PYTHONFAULTHANDLER=1
+
 REM Run EDAPGui with venv python
 echo Starting EDAPGui...
 venv\Scripts\python.exe EDAPGui.py
+
+echo.
+echo EDAPGui has exited. Copy any crash text above before closing.
+pause
