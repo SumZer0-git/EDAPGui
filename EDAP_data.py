@@ -95,6 +95,7 @@ GuiFocusCodex = 11
 ship_name_map = {
     'adder':                        'Adder',
     'anaconda':                     'Anaconda',
+    'anacondamkii':                 'Anaconda Mk II',
     'asp':                          'Asp Explorer',
     'asp_scout':                    'Asp Scout',
     'belugaliner':                  'Beluga Liner',
@@ -127,6 +128,7 @@ ship_name_map = {
     'lakonminer':                   'Type-11 Prospector',
     'mamba':                        'Mamba',
     'mandalay':                     'Mandalay',
+    'mediumsmuggler01':             'Copperhead',
     'mediumtransport01':            'Lynx Highliner',
     'orca':                         'Orca',
     'panthermkii':                  'Panther Clipper Mk II',
@@ -153,6 +155,7 @@ ship_name_map = {
 ship_size_map = {
     'adder':                         'S',
     'anaconda':                      'L',
+    'anacondamkii':                  'L',
     'asp':                           'M',
     'asp_scout':                     'M',
     'belugaliner':                   'L',
@@ -185,6 +188,7 @@ ship_size_map = {
     'lakonminer':                    'M',
     'mamba':                         'M',
     'mandalay':                      'M',
+    'mediumsmuggler01':              'M',
     'mediumtransport01':             'M',
     'orca':                          'L',
     'panthermkii':                   'L',
@@ -212,6 +216,7 @@ ship_size_map = {
 ship_rpy_sc_50 = {
     'adder':                        {'RollRate': 90.0,  'PitchRate': 30.0,  'YawRate': 12.0,  'SunPitchUp+Time': 0.0},
     'anaconda':                     {'RollRate': 40.0,  'PitchRate': 14.0,  'YawRate': 6.0,   'SunPitchUp+Time': 0.0},
+    'anacondamkii':                 {'RollRate': 40.0,  'PitchRate': 14.0,  'YawRate': 6.0,   'SunPitchUp+Time': 0.0},
     'asp':                          {'RollRate': 90.0,  'PitchRate': 30.0,  'YawRate': 8.0,   'SunPitchUp+Time': 0.0},
     'asp_scout':                    {'RollRate': 120.0, 'PitchRate': 36.0,  'YawRate': 15.0,  'SunPitchUp+Time': 0.0},
     'belugaliner':                  {'RollRate': 60.0,  'PitchRate': 19.0,  'YawRate': 17.0,  'SunPitchUp+Time': 0.0},
@@ -240,6 +245,7 @@ ship_rpy_sc_50 = {
     'lakonminer':                   {'RollRate': 60.0,  'PitchRate': 18.0,  'YawRate': 18.0,  'SunPitchUp+Time': 0.0},
     'mamba':                        {'RollRate': 72.0,  'PitchRate': 20.0,  'YawRate': 12.0,  'SunPitchUp+Time': 0.0},
     'mandalay':                     {'RollRate': 120.0, 'PitchRate': 40.0,  'YawRate': 24.0,  'SunPitchUp+Time': -1.0},
+    'mediumsmuggler01':             {'RollRate': 120.0, 'PitchRate': 40.0,  'YawRate': 24.0,  'SunPitchUp+Time': 0.0},
     'mediumtransport01':            {'RollRate': 120.0, 'PitchRate': 40.0,  'YawRate': 24.0,  'SunPitchUp+Time': 0.0},
     'orca':                         {'RollRate': 60.0,  'PitchRate': 20.0,  'YawRate': 18.0,  'SunPitchUp+Time': 0.0},
     'panthermkii':                  {'RollRate': 25.0,  'PitchRate': 16.0,  'YawRate': 10.0,  'SunPitchUp+Time': 1.0},
@@ -265,6 +271,7 @@ ship_rpy_sc_50 = {
 ship_rpy_sc_100 = {
     'adder':                        {'RollRate': 90.0,  'PitchRate': 23.0,  'YawRate': 8.0,   'SunPitchUp+Time': 0.0},
     'anaconda':                     {'RollRate': 36.0,  'PitchRate': 9.0,   'YawRate': 3.0,   'SunPitchUp+Time': 0.0},
+    'anacondamkii':                 {'RollRate': 36.0,  'PitchRate': 9.0,   'YawRate': 3.0,   'SunPitchUp+Time': 0.0},
     'asp':                          {'RollRate': 72.0,  'PitchRate': 23.0,  'YawRate': 5.0,   'SunPitchUp+Time': 0.0},
     'asp_scout':                    {'RollRate': 90.0,  'PitchRate': 28.0,  'YawRate': 10.0,  'SunPitchUp+Time': 0.0},
     'belugaliner':                  {'RollRate': 45.0,  'PitchRate': 13.0,  'YawRate': 15.0,  'SunPitchUp+Time': 0.0},
@@ -293,6 +300,7 @@ ship_rpy_sc_100 = {
     'lakonminer':                   {'RollRate': 48.0,  'PitchRate': 10.9,  'YawRate': 10.9,  'SunPitchUp+Time': 0.0},
     'mamba':                        {'RollRate': 72.0,  'PitchRate': 13.0,  'YawRate': 8.0,   'SunPitchUp+Time': 0.0},
     'mandalay':                     {'RollRate': 90.0,  'PitchRate': 24.0,  'YawRate': 16.0,  'SunPitchUp+Time': -1.0},
+    'mediumsmuggler01':             {'RollRate': 90.0,  'PitchRate': 24.0,  'YawRate': 16.0,  'SunPitchUp+Time': 0.0},
     'mediumtransport01':            {'RollRate': 90.0,  'PitchRate': 24.0,  'YawRate': 16.0,  'SunPitchUp+Time': 0.0},
     'orca':                         {'RollRate': 51.0,  'PitchRate': 14.0,  'YawRate': 12.0,  'SunPitchUp+Time': 0.0},
     'panthermkii':                  {'RollRate': 20.0,  'PitchRate': 9.7,   'YawRate': 6.0,   'SunPitchUp+Time': 1.0},
